@@ -3,7 +3,7 @@
 Spec-Driven Development Framework is a software development approach where the specification is the **primary artifact** and implementation is derived from it.
 
 Instead of starting with code, teams start by clearly defining:
-- the problem to solve - concept
+- the problem and related domain knowledge — concept
 - entities (optional) - logical objects and their behavior
 - expected behavior between entities (optional)
 - specific desired implementation (optional)
@@ -134,7 +134,7 @@ See the list of all file types and their layering:
 | Type | Question answered | Technology-agnostic? | Cross-entity? |
 |---|---|---|---|
 | `glossary` | What does this specific term mean? | ✅ | ✅ |
-| `concept` | How does this pattern or approach work, and why? | ✅ | ✅ |
+| `concept` | What should we know about this topic, and where does it apply? | ✅ | ✅ |
 | `entity` | What is this object and how does it behave alone? | ✅ | ❌ |
 | `flow` | What happens across entity boundaries? | ✅ | ✅ |
 | `component` | How is this implemented in a specific layer? | ❌ | — |
@@ -143,14 +143,14 @@ See the list of all file types and their layering:
 **File Types Layering**
 ```
 glossary         ← term definitions, domain vocabulary
-concept          ← patterns, architectural decisions (may reference glossary)
+concept          ← scoped domain knowledge in typed statements (may reference glossary)
   └── entity     ← domain model, implementation-agnostic
        └── flow  ← cross-entity logic, policies, usecases
             └── component-{layer}  ← concrete implementation per layer
             └── test-{layer}       ← verification of spec per layer
 ```
 
-Each layer depends on the ones above it. A `component` implements `entity` and `flow` definitions. A `flow` references `entity` definitions. An `entity` may reference `concept` definitions for shared terminology. A `concept` or `entity` may reference `glossary` entries for precise term definitions.
+Each layer depends on the ones above it. A `component` implements `entity` and `flow` definitions. A `flow` references `entity` definitions. An `entity` may reference `concept` files for statements it applies or shared terminology. A `concept` or `entity` may reference `glossary` entries for precise term definitions.
 
 All the file types are defined in the following subchapters.
 
@@ -162,7 +162,7 @@ All the file types are defined in the following subchapters.
 
 Provides precise, unambiguous definitions for individual terms, abbreviations, or business vocabulary used across one or more packages. A glossary entry contains only meaning — no behavior, no pattern, no architectural rationale, no technology references. It is the most foundational spec type: everything else may reference it, but it references nothing.
 
-**Distinction from `concept`:** A `concept` describes a pattern or approach that has rules, rationale, and behavioral implications. A `glossary` entry defines what a word or phrase means in this domain — nothing more.
+**Distinction from `concept`:** A `concept` gathers related statements about a domain topic. A `glossary` entry defines what a word or phrase means in this domain — nothing more.
 
 **Use for:**
 - Business jargon or abbreviations that need a canonical definition
@@ -173,47 +173,102 @@ Provides precise, unambiguous definitions for individual terms, abbreviations, o
 
 ### `concept`
 
-**Question it answers:** *How does this pattern or approach work in our domain, and why?*
+**Question it answers:** *What should we know about this topic, and where does it apply?*
 
-Describes a behavioral pattern, architectural approach, or system-wide policy applied consistently across entities. A concept carries rules, rationale, and implications — it explains not just what something is called, but how it works and why it was chosen.
+A concept brings together related statements about a domain topic within a defined scope. It can describe what is true, what guides decisions, what must hold, what approach can be reused, or how something works.
 
-A concept is completely technology-agnostic — it must never reference specific databases, storage engines, programming languages, frameworks, or any other implementation technology. How a pattern is realized in a specific stack belongs in a `component` spec.
+A concept is completely technology-agnostic — it must never reference specific databases, storage engines, programming languages, frameworks, or any other implementation technology. How the concept is realized in a specific stack belongs in a `component` spec.
 
 **Use for:**
 - Package overviews — each package has a `concept-{package}` file (named after the package) that is the first file to read in that package
-- Patterns applied consistently across entities
-- Architectural approaches and their rationale
-- System-wide policies with behavioral implications
+- Domain facts, principles, and policies shared across entities
+- Reusable approaches and explanations of how they work
 
-**Chapters:**
+#### Concept attributes
 
-| Chapter | Purpose | Required? |
+Use the shared YAML front matter. Write the concept attributes as second-level headings in the Markdown body:
+
+| Attribute (heading) | Required? | Description |
 |---|---|---|
-| `Summary` | What this concept is, what problem it addresses, and why it was chosen. One to three sentences grounding the reader before any pattern detail. | Always |
-| `Pattern: {name}` | One section per behavioral rule. Describes the rule and includes an inline **Why:** explaining the rationale. Repeat for each distinct pattern. | At least one |
-| `Implications` | Consequences for anything that applies this concept — behavioral obligations, constraints, or side-effects that are not obvious from the patterns alone. | When non-obvious |
-| `Related Patterns` | Other concepts this one builds on, composes with, or intentionally diverges from. | When they exist |
+| `summary` (`Summary`) | Yes | What the concept describes. |
+| `scope` (`Scope`) | Yes | Its semantic boundaries: where it applies and what it excludes. |
+| `statements` (`Statements`) | Yes | One or more related conceptual statements. |
+| `implications` (`Implications`) | No | Consequences derived from existing statements. |
 
-#### Writing Patterns
+Use the optional [References](#file-references) chapter or inline links for related specs. Statement `Sources` record provenance or evidence for a specific statement.
 
-Each pattern section follows this structure:
+#### Statement attributes
+
+Under `## Statements`, place the statement ID in a standalone HTML anchor (`<a id="statement_id"></a>`), then leave a blank line before the third-level heading named for the statement. Use bold labels for the remaining fields.
+
+Link to a statement in the same document with `[link name](#statement_id)`. The text after `#` must match the anchor ID exactly.
+
+| Attribute (Markdown representation) | Required? | Description |
+|---|---|---|
+| `id` (`<a id="statement_id"></a>`) | Yes | Stable logical identity, unique within the document. Keep it unchanged when the statement is renamed or reordered. |
+| `name` (heading) | Yes | Semantic name that identifies the statement in isolation. |
+| `type` (`Type`) | Yes | One primary kind of conceptual knowledge, from the types below. |
+| `content` (`Content`) | Yes | One independently maintainable unit of knowledge. Split content that needs to be maintained independently. |
+| `rationale` (`Rationale`) | No | Why the statement holds or was chosen. |
+| `conditions` (`Conditions`) | No | Applicability, limitations, and exceptions specific to the statement. |
+| `sources` (`Sources`) | Conditional | Traceable information origins or evidence. Required when the statement relies on external authority or on evidence; otherwise optional. Cite a link or precise reference that lets readers locate the relevant material. |
+
+#### Statement types
+
+| Type | Fundamental question | Classification criterion |
+|---|---|---|
+| `description` | What is true? | Describes a fact or characteristic. |
+| `principle` | What should guide decisions? | Establishes a general guiding idea without directly defining a testable restriction. |
+| `rule` | What must or must not be true? | Establishes a normative, evaluable constraint. |
+| `pattern` | What reusable approach solves a recurring problem? | Describes a reusable solution within a particular context. |
+| `mechanism` | How does something work? | Explains causal or functional relationships. |
+
+#### Writing statements and implications
+
+- **Define before use.** Define domain terms earlier in the document or link to a glossary entry.
+- **Explain simply.** Use short sentences and one idea at a time without losing precision about rules, formulas, or exceptions.
+- **Describe processes in order.** Introduce vocabulary first, then number the steps.
+- **Derive implications from statements.** Do not introduce independent knowledge in `Implications`. If a consequence needs its own validation, provenance, or maintenance, make it a statement instead.
+
+**Example Markdown body:**
 
 ```markdown
-## Pattern: {descriptive name}
+## Summary
 
-{One or more paragraphs describing the rule — what it enforces and how it works.}
+This concept describes how initial loan terms are measured and set.
 
-**Why:** {The rationale — why this approach was chosen, what problem it solves, what trade-offs were accepted.}
+## Scope
+
+Applies to initial terms for loans measured by elapsed time. Excludes renewals and calendar-based due dates.
+
+## Statements
+
+<a id="fixed_duration_day"></a>
+
+### Length of a fixed-duration day
+
+**Type:** `description`
+
+**Content:** A fixed-duration day is 24 hours.
+
+**Sources:** [BIPM SI Brochure, 9th edition, Table 8](https://www.bipm.org/en/publications/si-brochure).
+
+<a id="standard_loan_term"></a>
+
+### Initial term for standard loans
+
+**Type:** `rule`
+
+**Content:** The initial loan term must be seven fixed-duration days.
+
+**Rationale:** A fixed term gives borrowers the same amount of time regardless of when they start a loan.
+
+**Conditions:** Applies to standard loans.
+
+## Implications
+
+- A [standard loan's initial term](#standard_loan_term) lasts 168 hours based on the [length of a fixed-duration day](#fixed_duration_day).
 ```
-
-**Rules:**
-- The pattern name must be descriptive and self-explanatory in isolation.
-- The body states what the rule enforces — no implementation details, no technology references.
-- `**Why:**` is required in every pattern section. A rule without a rationale is incomplete.
-- **Define before use.** Never use a domain term until it is defined earlier in the same document (or a linked glossary). Patterns may build on earlier patterns in the same file; they must not introduce undefined jargon.
-- **Explain simply.** Write so a new reader can follow without prior jargon — short sentences, one idea at a time. Prefer defining a term in one sentence, then using it.
-- **Process in order.** When a concept describes a procedure, introduce vocabulary first, then numbered steps (Step 1, Step 2, …). Do not jump into mid-process language before the terms exist.
-- Keep precision. Simple wording must still state the real rules, formulas, and edge cases.
 
 ---
 
@@ -431,7 +486,7 @@ References make the dependency graph explicit and machine-readable, allowing bot
 |---|---|
 | `glossary` | nothing (foundational layer; no upward references) |
 | `concept` | `glossary` entries it uses; other `concept` files it builds upon (optional) |
-| `entity` | `concept` files whose patterns or terminology it applies; `glossary` entries for key terms (optional) |
+| `entity` | `concept` files for applicable statements or shared terminology; `glossary` entries for key terms (optional) |
 | `flow` | `entity` files involved in the flow |
 | `component` | `entity` and `flow` files it implements; other `component` files it depends on |
 | `test` | `flow`, `entity`, or `component` files it verifies |

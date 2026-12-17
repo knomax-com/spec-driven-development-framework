@@ -74,11 +74,15 @@ Prefer virtualization for runnable services. Orchestration configs (Compose, man
 
 Explain so a new reader can follow without prior jargon. Same bar as explaining to a five-year-old: simple words, no leaps.
 
-1. **Define before use.** Never use a domain term until it is defined earlier in the same document (or linked glossary). If a pattern needs “leg”, define “leg” in a prior pattern first.
+1. **Define before use.** Define domain terms earlier in the same document or link to a glossary entry.
 2. **Build vocabulary in order.** Introduce input → result words → process words → knobs → rules → step-by-step process.
 3. **Process in steps.** When describing how something works, number the stages (Step 1, Step 2, …). Do not jump into mid-process language.
 4. **Plain language first.** Prefer short sentences. Define a term in one sentence, then use it. Avoid stacking undefined words in one clause.
 5. **Precision stays.** Simple wording must still match the real rules, formulas, and edge cases. Clarity is not a reason to omit behavior.
+
+For `concept` specs, write `Summary`, `Scope`, and at least one typed statement under `Statements`. Cite traceable sources when a statement relies on external authority or evidence. Use optional `Implications` only for consequences derived from existing statements. If a consequence needs its own validation, provenance, or maintenance, write it as a statement.
+
+Give each statement a stable ID unique within the document. Write it as `<a id="statement_id"></a>` on its own line, then leave a blank line before the `###` statement heading. Keep the ID unchanged when renaming or reordering the statement. Link to it from the same document with `[link name](#statement_id)`, matching the ID exactly.
 
 ## Response style
 

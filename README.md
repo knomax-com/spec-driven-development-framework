@@ -4,7 +4,7 @@ Spec-Driven Development Framework is a software development approach where the s
 
 Instead of starting with code, teams start by clearly defining:
 
-- the problem to solve — concept
+- the problem and related domain knowledge — concept
 - entities (optional) — logical objects and their behavior
 - expected behavior between entities (optional)
 - specific desired implementation (optional)
@@ -43,7 +43,7 @@ Full reference (naming, front matter, file types): [`template/specs/Spec-Driven 
    - To: your AI tool’s **rules** location (tool-specific). Examples:
      - Cursor: `.cursor/rules/spec-driven-development.mdc`
      - Other tools: often `rules/`, `.github/`, or an equivalent project rules folder — use whatever that tool documents.
-4. **Add an entry-point concept** for the application/repository, e.g. `specs/concept-{application-or-repo-name}.md`. You can ask the AI to create it from your rough ideas — you do not need to write it by hand. Start reading from there.
+4. **Add an entry-point concept** for the application/repository, e.g. `specs/concept-{application-or-repo-name}.md`. Give it a summary, scope, and at least one typed statement using the [concept format](template/specs/Spec-Driven%20Development%20Framework.md#concept). You can ask the AI to draft it from your rough ideas. Start reading from there.
 5. **Grow by package** under `specs/{package}/` as needed (packages are top-level under `specs/`). Optionally nest **group** folders inside a package to organize related specs; groups are sorting only, not new packages. Add only the file types you need (`entity`, `flow`, `component`, `test`, …). Cross-package specs with no clear owner stay at the `specs/` root.
 6. **Implement against approved specs.** When behavior, schema, or interfaces change, update the relevant spec first (or in the same change), then update the code.
 
